@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Paper Moth</title>
+<meta name="claude:search" content="A short detective mystery game for phones. You search a rainy study for clues, question three suspects and name the killer, who is linked to a serial killer called the Paper Moth.">
+<style>
+:root{--bg:#dfe5e8;--card:#fff;--ink:#14222b;--hit:#a8680a;box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1a22;--card:#1a2a35;--ink:#e6edf0;--hit:#f0b347;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0e1a22;--card:#1a2a35;--ink:#e6edf0;--hit:#f0b347;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{margin:0 0 8px;font-size:2rem}
+.room{position:relative;height:320px;border-radius:10px;overflow:hidden;background:linear-gradient(#263d4d 68%,#3b2a22 68%)}
+.win{position:absolute;left:8%;top:8%;width:34%;height:42%;border:6px solid #6b4a36;background:repeating-linear-gradient(105deg,#0b1720 0 9px,#4d6b7d 9px 10px)}
+.lamp{position:absolute;right:6%;top:0;width:55%;height:75%;background:radial-gradient(circle at 50% 20%,#f0b34799,transparent 65%)}
+.desk{position:absolute;left:25%;right:6%;top:62%;height:12%;background:#6b4a36;box-shadow:0 8px 0 #4a3226}
+.room button{position:absolute;min-width:64px;min-height:52px;background:none;border:0;font-size:30px;cursor:pointer}
+.room button.found{outline:3px solid #f0b347;border-radius:50%}
+.card{background:var(--card);padding:12px 14px;border-radius:10px;margin:12px 0}
+.go{display:block;width:100%;margin:8px 0;padding:12px;font:inherit;text-align:left;color:var(--ink);background:var(--card);border:2px solid var(--hit);border-radius:8px}
+b{color:var(--hit)}
+</style>
+</head>
+<body>
+<main>
+<h1>The Paper Moth</h1>
+<div id="game"></div>
+</main>
+<script>
+const g=document.getElementById('game');
+const clues=[
+['☕','left:38%;top:49%','Two cups of <b>ginger tea</b>, still warm. The guest’s cup has its handle turned to the <b>left</b>.'],
+['🦋','left:62%;top:50%','A paper moth. This is the mark of the serial killer you have hunted for three years.'],
+['👞','left:12%;top:76%','The floor under the window is dry, though it has rained since 9. The killer used the <b>door</b>. The victim let them in.'],
+['🕰️','right:8%;top:14%','The clock fell and stopped at <b>9:40</b>.']];
+const people=[
+['Neha, his niece','Writes with her right hand. “I came at 10 and found him. I called the police.”'],
+['Kabir, business partner','Wears his watch on his right wrist and writes with his left. “I was at home. I have not had his ginger tea in weeks.”'],
+['Sam, the driver','Left-handed. “I was at the petrol pump from 9 to 10.” The camera there shows him the whole time.']];
+let found=new Set();
+function scene(){
+g.innerHTML='<p>Mr. Rao is dead in his study. Look like Arjun does. Tap the 4 things that matter.</p><div class="room"><div class="win"></div><div class="lamp"></div><div class="desk"></div></div><div class="card" id="note" aria-live="polite">Look closely.</div><div id="next"></div>';
+clues.forEach((c,i)=>{const b=document.createElement('button');b.textContent=c[0];b.style.cssText=c[1];b.setAttribute('aria-label','Examine object '+(i+1));
+b.onclick=()=>{found.add(i);b.className='found';document.getElementById('note').innerHTML=c[2]+'<br>Clues: '+found.size+'/4';
+if(found.size==4)document.getElementById('next').innerHTML='<button class="go" onclick="suspects()">Question the suspects</button>'};
+g.querySelector('.room').appendChild(b)})}
+function suspects(){
+g.innerHTML='<p>Police have told them only that Mr. Rao is dead. Who is lying?</p>'+people.map((p,i)=>'<div class="card"><b>'+p[0]+'</b><br>'+p[1]+'<button class="go" onclick="accuse('+i+')">Accuse '+p[0].split(',')[0]+'</button></div>').join('')+'<details class="card"><summary>Read your clues again</summary>'+clues.map(c=>'<p>'+c[2]+'</p>').join('')+'</details>';scrollTo(0,0)}
+function accuse(i){
+g.innerHTML=i==1?'<div class="card"><b>Case solved.</b><p>“Who told you it was ginger tea tonight?” Kabir’s left hand starts to shake.</p><p>He whispers: “The Moth chose the night. He said you would come... and he said to ask about your sister.”</p><p>Arjun gets home. On his door is a fresh drawing of him, made while he was solving this case. Under it: “You missed one thing.”</p><p>Case 2 is coming.</p></div><button class="go" onclick="restart()">Play again</button>':'<div class="card"><b>Wrong person.</b><p>The real killer walks free. Check who is left-handed, and who knows too much.</p></div><button class="go" onclick="suspects()">Try again</button>';scrollTo(0,0)}
+function restart(){found=new Set();intro(0)}
+const story=[
+['Meet Arjun Vale','He draws portraits at a busy railway station. He sees each face once and never forgets the small details.'],
+['The night that changed him','Three years ago a stranger paid Arjun to draw him. The next day Arjun’s younger sister was gone. On her bed lay a paper moth. She has never been found.'],
+['A new life','Arjun drew that face, but the police did not believe him. Now Inspector Meera needs his eyes. He wants to find the Moth and learn if his sister is alive. But the Moth also notices everything, leaves false clues and stays one step ahead.'],
+['Your first test','Meera does not trust you yet. She asks, “What did I do before coming here?” You see wet shoes, a bus ticket and a child’s hair clip on her sleeve.']];
+function intro(n){
+const s=story[n];
+g.innerHTML='<div class="card"><b>'+s[0]+'</b><p>'+s[1]+'</p></div>'+(n<3?'<button class="go" onclick="intro('+(n+1)+')">Continue</button>':'<button class="go" onclick="test(1)">You took your child to school by bus in the rain</button><button class="go" onclick="test(0)">You drove here straight from bed</button>');scrollTo(0,0)}
+function test(ok){
+if(!ok){document.querySelector('.card p').textContent='Look again. A bus ticket means she did not drive. Try the other answer.';return}
+g.innerHTML='<div class="card"><b>Meera is surprised.</b><p>“All right, show me. A man is dead, and there may be a paper moth.”</p><p>How to play: tap objects to find clues, then catch the person who is lying.</p></div><button class="go" onclick="scene()">Start Case 1</button>';scrollTo(0,0)}
+intro(0);
+</script>
+</body>
+</html>
